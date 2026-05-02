@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediScan AI — Prescription Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Ambient background -->
+  <div class="bg-grid"></div>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-stethoscope"></i>
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">MediScan</span>
+          <span class="logo-badge">AI</span>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-pill">
+          <i class="fa-solid fa-circle nav-status-dot"></i>
+          System Online
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">
+        <i class="fa-solid fa-brain-circuit"></i>
+        Powered by EasyOCR + Fuzzy Intelligence
+      </div>
+      <h1 class="hero-title">
+        Decode Any<br/>
+        <span class="hero-highlight">Prescription</span>
+        Instantly
+      </h1>
+      <p class="hero-sub">Upload a doctor's prescription or medical receipt — MediScan AI extracts, corrects, and interprets medicine names, dosages, and instructions with clinical precision.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ─── UPLOAD CARD ─────────────────────── -->
+    <div class="card upload-card" id="uploadCard">
+      <div class="card-header">
+        <div class="card-icon card-icon--upload">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <div>
+          <h2 class="card-title">Upload Prescription</h2>
+          <p class="card-subtitle">PNG, JPG, JPEG, BMP, TIFF · Max 16 MB</p>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-inner">
+          <div class="drop-icon-wrap">
+            <i class="fa-solid fa-file-medical drop-icon"></i>
+            <div class="drop-ring"></div>
+          </div>
+          <p class="drop-primary">Drag &amp; drop your prescription here</p>
+          <p class="drop-secondary">or click to browse files</p>
+          <button class="btn btn-primary" id="browseBtn">
+            <i class="fa-solid fa-folder-open"></i>
+            Choose File
+          </button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+
+      <!-- Preview area -->
+      <div class="preview-area hidden" id="previewArea">
+        <div class="preview-header">
+          <span class="preview-label">
+            <i class="fa-solid fa-image"></i>
+            Preview
+          </span>
+          <button class="btn-ghost" id="clearBtn">
+            <i class="fa-solid fa-xmark"></i>
+            Clear
+          </button>
+        </div>
+        <div class="preview-img-wrap">
+          <img id="previewImg" src="" alt="Preview" />
+          <div class="preview-overlay">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <div class="file-meta" id="fileMeta"></div>
+        <button class="btn btn-scan" id="scanBtn">
+          <i class="fa-solid fa-radar"></i>
+          <span>Scan Prescription</span>
+          <div class="btn-shimmer"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── PROCESSING INDICATOR ─────────────── -->
+    <div class="processing-card hidden" id="processingCard">
+      <div class="processing-inner">
+        <div class="scan-animation">
+          <div class="scanner-frame">
+            <div class="scanner-bar"></div>
+            <div class="corner c1"></div>
+            <div class="corner c2"></div>
+            <div class="corner c3"></div>
+            <div class="corner c4"></div>
+          </div>
+        </div>
+        <div class="processing-steps" id="processingSteps">
+          <div class="step step-active" data-step="1">
+            <div class="step-dot"></div>
+            <span>Loading image regions…</span>
+          </div>
+          <div class="step" data-step="2">
+            <div class="step-dot"></div>
+            <span>Applying smart preprocessing…</span>
+          </div>
+          <div class="step" data-step="3">
+            <div class="step-dot"></div>
+            <span>Running EasyOCR engine…</span>
+          </div>
+          <div class="step" data-step="4">
+            <div class="step-dot"></div>
+            <span>Correcting medicine names…</span>
+          </div>
+          <div class="step" data-step="5">
+            <div class="step-dot"></div>
+            <span>Analysing dosage patterns…</span>
+          </div>
+          <div class="step" data-step="6">
+            <div class="step-dot"></div>
+            <span>Computing accuracy score…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── ERROR CARD ────────────────────────── -->
+    <div class="error-card hidden" id="errorCard">
+      <div class="error-inner">
+        <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <p class="error-title">Scan Failed</p>
+          <p class="error-msg" id="errorMsg"></p>
+        </div>
+        <button class="btn-ghost" id="dismissError">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ─── RESULTS SECTION ──────────────────── -->
+    <div class="results-section hidden" id="resultsSection">
+
+      <!-- Accuracy Score Banner -->
+      <div class="accuracy-banner" id="accuracyBanner">
+        <div class="accuracy-left">
+          <div class="accuracy-icon">
+            <i class="fa-solid fa-chart-simple"></i>
+          </div>
+          <div>
+            <p class="accuracy-label">OCR Accuracy Score</p>
+            <p class="accuracy-sub" id="accuracyDesc">Analysis complete</p>
+          </div>
+        </div>
+        <div class="accuracy-right">
+          <div class="accuracy-ring" id="accuracyRing">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="40"/>
+              <circle class="ring-fill" cx="50" cy="50" r="40" id="ringArc"/>
+            </svg>
+            <div class="accuracy-value" id="accuracyValue">—</div>
+          </div>
+        </div>
+        <div class="accuracy-details">
+          <div class="acc-stat">
+            <span class="acc-stat-label">OCR Confidence</span>
+            <span class="acc-stat-val" id="accConfidence">—</span>
+          </div>
+          <div class="acc-stat">
+            <span class="acc-stat-label">Medicine Match Rate</span>
+            <span class="acc-stat-val" id="accMatchRate">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column grid -->
+      <div class="results-grid">
+
+        <!-- Raw OCR Text -->
+        <div class="card result-card">
+          <div class="card-header">
+            <div class="card-icon card-icon--raw">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div>
+              <h2 class="card-title">Raw OCR Text</h2>
+              <p class="card-subtitle">Unprocessed extraction output</p>
+            </div>
+          </div>
+          <div class="raw-text-box">
+            <div class="text-region">
+              <span class="region-tag region-header">Header</span>
+              <pre id="rawHeader" class="raw-pre"></pre>
+            </div>
+            <div class="text-region">
+              <span class="region-tag region-medicine">Medicine Area</span>
+              <pre id="rawMedicine" class="raw-pre"></pre>
+            </div>
+            <div class="text-region">
+              <span class="region-tag region-notes">Notes Area</span>
+              <pre id="rawNotes" class="raw-pre"></pre>
+            </div>
+            <div class="text-region">
+              <span class="region-tag region-medicine">Corrected Text</span>
+              <pre id="correctedText" class="raw-pre"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corrected Medicines -->
+        <div class="card result-card">
+          <div class="card-header">
+            <div class="card-icon card-icon--medicine">
+              <i class="fa-solid fa-pills"></i>
+            </div>
+            <div>
+              <h2 class="card-title">Detected Medicines</h2>
+              <p class="card-subtitle">Fuzzy-matched &amp; corrected names</p>
+            </div>
+          </div>
+          <div class="medicine-list" id="medicineList">
+            <p class="empty-msg">No medicines detected yet.</p>
+          </div>
+        </div>
+
+        <!-- Dosage Instructions -->
+        <div class="card result-card">
+          <div class="card-header">
+            <div class="card-icon card-icon--dosage">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+              <h2 class="card-title">Dosage Instructions</h2>
+              <p class="card-subtitle">Parsed &amp; humanised schedule</p>
+            </div>
+          </div>
+          <div class="dosage-list" id="dosageList">
+            <p class="empty-msg">No dosage patterns detected.</p>
+          </div>
+        </div>
+
+        <!-- Highlighted Lines -->
+        <div class="card result-card">
+          <div class="card-header">
+            <div class="card-icon card-icon--highlight">
+              <i class="fa-solid fa-highlighter"></i>
+            </div>
+            <div>
+              <h2 class="card-title">Highlighted Scan</h2>
+              <p class="card-subtitle">Medicine names highlighted in context</p>
+            </div>
+          </div>
+          <div class="highlight-box" id="highlightBox">
+            <p class="empty-msg">Scan results will appear here.</p>
+          </div>
+          <div class="uncertain-box hidden" id="uncertainBox">
+            <p class="uncertain-label" id="uncertainLabel">
+              <i class="fa-solid fa-circle-question"></i>
+              Uncertain Words (low confidence):
+            </p>
+            <div class="uncertain-tags" id="uncertainTags"></div>
+          </div>
+        </div>
+
+      </div><!-- /results-grid -->
+
+      <!-- Raw vs Corrected comparison -->
+      <div class="card comparison-card">
+        <div class="card-header">
+          <div class="card-icon card-icon--compare">
+            <i class="fa-solid fa-code-compare"></i>
+          </div>
+          <div>
+            <h2 class="card-title">Raw vs Corrected Comparison</h2>
+            <p class="card-subtitle">Side-by-side token diff</p>
+          </div>
+        </div>
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Original Token</th>
+                <th>Corrected Token</th>
+                <th>Match Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody">
+              <tr>
+                <td colspan="5" class="empty-msg">No comparison data yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Region Stats -->
+      <div class="stats-row" id="statsRow">
+        <div class="stat-chip">
+          <i class="fa-solid fa-heading"></i>
+          <span>Header words: <strong id="statHeader">0</strong></span>
+        </div>
+        <div class="stat-chip">
+          <i class="fa-solid fa-prescription-bottle-medical"></i>
+          <span>Medicine words: <strong id="statMedicine">0</strong></span>
+        </div>
+        <div class="stat-chip">
+          <i class="fa-solid fa-note-medical"></i>
+          <span>Notes words: <strong id="statNotes">0</strong></span>
+        </div>
+      </div>
+
+    </div><!-- /results-section -->
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <p>MediScan AI &mdash; For informational purposes only. Always consult a qualified healthcare professional.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

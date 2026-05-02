@@ -1,0 +1,10 @@
+flask>=2.3.0
+easyocr>=1.7.0
+paddleocr>=2.7.0
+paddlepaddle>=2.6.1; python_version < "3.13"
+pytesseract>=0.3.10
+opencv-python>=4.8.0
+numpy>=1.24.0
+Pillow>=10.0.0
+rapidfuzz>=3.0.0
+werkzeug>=2.3.0
